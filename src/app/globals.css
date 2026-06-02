@@ -1,26 +1,59 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: #faf8f5;
+  --color-card: #ffffff;
+  --color-text: #1a1a2e;
+  --color-text-secondary: #64748b;
+  --color-text-muted: #94a3b8;
+  --color-border: #e8e4df;
+  --color-border-light: #f3f0ec;
+  --color-surface: #faf8f5;
+  --color-accent-green: #166534;
+  --color-accent-amber: #f59e0b;
+  --color-accent-red: #ef4444;
+  --color-aqi-good: #dcfce7;
+  --color-aqi-good-text: #166534;
+  --color-edu-bg: #1a1a2e;
+  --color-edu-accent: #fbbf24;
+  --color-dyk-from: #ede9fe;
+  --color-dyk-to: #dbeafe;
+  --color-dyk-text: #312e81;
+  --color-dyk-label: #6366f1;
+  --font-sans: var(--font-dm-sans);
+  --font-display: var(--font-space-grotesk);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+:root {
+  --background: #faf8f5;
+  --foreground: #1a1a2e;
+}
+
+* {
+  box-sizing: border-box;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, .stat-num, .temp-big {
+  font-family: var(--font-display), sans-serif;
+}
+
+/* Custom scrollbar hide for horizontal strips */
+.scrollbar-hide::-webkit-scrollbar { display: none; }
+.scrollbar-hide { scrollbar-width: none; }
+
+/* Pulse animation for location dot */
+@keyframes pulse-loc {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+.animate-pulse-loc {
+  animation: pulse-loc 2s infinite;
 }
