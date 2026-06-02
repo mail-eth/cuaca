@@ -250,9 +250,23 @@ export default function WeatherApp() {
     }
   }, []);
 
-  // Load default city on mount (IP geolocation first, fallback Jakarta)
+  // Timezone → city fallback for Indonesian users
+  const tzToCity: Record<string, { lat: number; lon: number; name: string }> = {
+    "Asia/Jakarta": { lat: -6.21, lon: 106.85, name: "Jakarta" },
+    "Asia/Bangkok": { lat: -6.21, lon: 106.85, name: "Jakarta" },
+    "Asia/Makassar": { lat: -5.14, lon: 119.42, name: "Makassar" },
+    "Asia/Jayapura": { lat: -2.53, lon: 140.72, name: "Jayapura" },
+    "Asia/Singapore": { lat: -6.21, lon: 106.85, name: "Jakarta" },
+    "Asia/Kuala_Lumpur": { lat: -6.21, lon: 106.85, name: "Jakarta" },
+    "Asia/Shanghai": { lat: -6.21, lon: 106.85, name: "Jakarta" },
+    "Asia/Tokyo": { lat: -6.21, lon: 106.85, name: "Jakarta" },
+    "Australia/Sydney": { lat: -6.21, lon: 106.85, name: "Jakarta" },
+  };
+
+  // Load default city on mount (IP → timezone → Jakarta fallback)
   useEffect(() => {
     const load = async () => {
+      // 1. Try IP geolocation
       try {
         const ctrl = new AbortController();
         const timer = setTimeout(() => ctrl.abort(), 3000);
@@ -266,6 +280,18 @@ export default function WeatherApp() {
           }
         }
       } catch { /* fallback */ }
+
+      // 2. Try timezone detection (client-side)
+      try {
+        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        const mapped = tzToCity[tz];
+        if (mapped) {
+          fetchWeather({ lat: mapped.lat, lon: mapped.lon });
+          return;
+        }
+      } catch { /* fallback */ }
+
+      // 3. Default Jakarta
       fetchWeather({ city: "Jakarta" });
     };
     load();

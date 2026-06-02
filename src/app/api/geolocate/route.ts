@@ -3,14 +3,18 @@ import { NextRequest, NextResponse } from "next/server";
 export async function GET(request: NextRequest) {
   const forwarded = request.headers.get("x-forwarded-for");
   const realIp = request.headers.get("x-real-ip");
-  const clientIp = forwarded?.split(",")[0]?.trim() || realIp || "8.8.8.8";
+  const clientIp = forwarded?.split(",")[0]?.trim() || realIp || "";
+
+  if (!clientIp) {
+    return NextResponse.json({ error: "IP tidak terdeteksi" }, { status: 404 });
+  }
 
   try {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 3000);
 
     const res = await fetch(
-      `http://ip-api.com/json/${clientIp}?fields=status,country,city,lat,lon`,
+      `http://ip-api.com/json/${clientIp}?fields=status,country,countryCode,city,lat,lon`,
       { signal: controller.signal }
     );
     clearTimeout(timeout);
@@ -30,6 +34,8 @@ export async function GET(request: NextRequest) {
       lat: data.lat,
       lon: data.lon,
       country: data.country,
+      countryCode: data.countryCode,
+      ip: clientIp,
     });
   } catch (e: unknown) {
     const message = e instanceof Error ? e.message : "Gagal deteksi lokasi";
